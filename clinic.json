@@ -1,0 +1,185 @@
+[
+  {
+    "id": "burun",
+    "name": "Burun estetiği",
+    "doctors": [
+      {
+        "id": "elif-arin",
+        "name": "Dr. Elif Arın",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "hours": [
+          "09:00",
+          "09:30",
+          "10:00",
+          "11:30",
+          "14:00",
+          "14:30"
+        ]
+      },
+      {
+        "id": "mert-kaya",
+        "name": "Dr. Mert Kaya",
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "hours": [
+          "10:30",
+          "11:00",
+          "13:00",
+          "13:30",
+          "15:30"
+        ]
+      }
+    ],
+    "en": "Rhinoplasty"
+  },
+  {
+    "id": "cene",
+    "name": "Çene ve yüz hattı",
+    "doctors": [
+      {
+        "id": "deniz-soyer",
+        "name": "Dr. Deniz Soyer",
+        "days": [
+          1,
+          2,
+          4
+        ],
+        "hours": [
+          "09:30",
+          "10:30",
+          "13:30",
+          "14:30",
+          "16:00"
+        ]
+      },
+      {
+        "id": "ece-tuna",
+        "name": "Dr. Ece Tuna",
+        "days": [
+          2,
+          3,
+          5
+        ],
+        "hours": [
+          "09:00",
+          "10:00",
+          "11:00",
+          "13:00",
+          "15:00"
+        ]
+      }
+    ],
+    "en": "Chin & jawline"
+  },
+  {
+    "id": "goz",
+    "name": "Göz çevresi estetiği",
+    "doctors": [
+      {
+        "id": "ada-koral",
+        "name": "Dr. Ada Koral",
+        "days": [
+          1,
+          2,
+          4
+        ],
+        "hours": [
+          "09:00",
+          "09:30",
+          "11:00",
+          "14:30",
+          "15:30"
+        ]
+      },
+      {
+        "id": "emir-demir",
+        "name": "Dr. Emir Demir",
+        "days": [
+          2,
+          3,
+          5
+        ],
+        "hours": [
+          "10:00",
+          "11:30",
+          "13:30",
+          "15:00",
+          "16:00"
+        ]
+      }
+    ],
+    "en": "Eye area"
+  },
+  {
+    "id": "cilt",
+    "name": "Cilt estetiği",
+    "doctors": [
+      {
+        "id": "selin-yilmaz",
+        "name": "Dr. Selin Yılmaz",
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "hours": [
+          "09:00",
+          "10:30",
+          "13:00",
+          "14:30",
+          "16:30"
+        ]
+      },
+      {
+        "id": "arda-aydin",
+        "name": "Dr. Arda Aydın",
+        "days": [
+          2,
+          4,
+          5
+        ],
+        "hours": [
+          "10:00",
+          "11:30",
+          "14:00",
+          "15:00",
+          "16:00"
+        ]
+      }
+    ],
+    "en": "Skin aesthetics"
+  },
+  {
+    "id": "dudak",
+    "name": "Dudak estetiği",
+    "doctors": [
+      {
+        "id": "lara-eren",
+        "name": "Dr. Lara Eren",
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "hours": [
+          "10:00",
+          "11:00",
+          "14:00",
+          "16:00"
+        ]
+      }
+    ],
+    "en": "Lip aesthetics"
+  }
+]

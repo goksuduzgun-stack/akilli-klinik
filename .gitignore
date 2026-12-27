@@ -1,0 +1,4 @@
+__pycache__/
+*.sqlite*
+doktorlar.txt
+.DS_Store

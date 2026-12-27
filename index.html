@@ -1,88 +1,10 @@
 <!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Akıllı Klinik yüz estetiği alanlarını keşfet, doktorunu seç ve sana uygun bir görüşme saati ayır.">
-  <meta name="theme-color" content="#0d162b">
-  <title>Akıllı Klinik | Estetik Kliniği</title>
-  <link rel="stylesheet" href="style.css?v=12">
-  <script src="app.js?v=13" defer></script>
-</head>
-<body>
-  <a class="skip" href="#ana-icerik">Ana içeriğe geç</a>
-  <main id="ana-icerik">
-    <section class="hero" id="video-story" aria-label="Akıllı Klinik tanıtımı">
-      <div class="story-screen">
-        <h1 class="visually-hidden">Akıllı Klinik</h1>
-        <video id="clinic-video" width="1920" height="1080" preload="auto" playsinline muted controls
-          poster="assets/klinik-kapak.jpg" aria-label="Akıllı Klinik tanıtım videosu" aria-describedby="video-description">
-          <source src="assets/klinik-tanitim.mp4" type="video/mp4">
-          <a href="assets/klinik-tanitim.mp4">Tanıtım videosunu indir</a>
-        </video>
-        <p id="video-description" class="visually-hidden">Kadın portresi ve insan vücudu görüntülerini, branş, doktor ve saat seçimlerini gösteren randevu ekranı izler.</p>
-        <a href="branslar.html" class="button story-branches">Branşlarımız <span aria-hidden="true">↗</span></a>
-        <a href="#randevu" class="button story-button">Randevu al <span aria-hidden="true">↗</span></a>
-        <p class="story-hint" id="story-hint" aria-hidden="true">Kaydır <span>↓</span></p>
-      </div>
-    </section>
-    <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="#video-story"><span class="brand-mark" aria-hidden="true"></span>Akıllı Klinik</a>
-        <nav aria-label="Ana menü">
-          <a href="branslar.html">Branşlarımız</a>
-          <a href="#randevularim">Randevularım</a>
-        </nav>
-      </div>
-    </header>
-
-    <div class="wrap clinic-content">
-      <div class="clinic-layout">
-        <section class="booking" id="randevu" aria-labelledby="booking-title">
-          <div class="booking-intro">
-            <h2 id="booking-title" tabindex="-1">Randevu oluştur</h2>
-            <p id="booking-step">İlk olarak bir branş seç.</p>
-          </div>
-          <form id="booking-form">
-            <div class="fields">
-              <label>Branş<select id="department" required><option value="">Branş seç</option></select></label>
-              <label>Doktor<select id="doctor" required disabled><option value="">Önce branş seç</option></select></label>
-              <label>Tarih<select id="date" required disabled><option value="">Önce doktor seç</option></select></label>
-            </div>
-            <button class="quick-date" id="quick-date" type="button" hidden></button>
-            <fieldset id="time-field" hidden>
-              <legend>Müsait saatler</legend>
-              <div class="times" id="times"></div>
-              <p id="availability" role="status"></p>
-            </fieldset>
-            <div class="form-bottom">
-              <p>Proje demosu · Randevular bu tarayıcıda saklanır.</p>
-              <button class="button" id="submit" type="submit" disabled>Randevuyu onayla <span aria-hidden="true">→</span></button>
-            </div>
-            <p id="feedback" role="status" tabindex="-1" hidden></p>
-          </form>
-        </section>
-
-        <aside class="booking-aside" aria-label="Randevu bilgileri">
-          <section class="booking-summary" aria-labelledby="summary-title">
-            <h2 id="summary-title">Randevu özeti</h2>
-            <p id="summary-detail">Branş, doktor ve saat seçimin burada görünecek.</p>
-          </section>
-          <section class="departments" id="branslar" aria-labelledby="departments-title">
-            <h2 id="departments-title"><a href="branslar.html">Branşlarımız <span aria-hidden="true">↗</span></a></h2>
-            <div class="department-grid" id="department-grid"></div>
-          </section>
-        </aside>
-      </div>
-      <section class="reservations" id="randevularim" aria-labelledby="reservations-title">
-        <h2 id="reservations-title">Randevularım</h2>
-        <p id="reservation-status" role="status"></p>
-        <ul id="reservation-list"></ul>
-      </section>
-      <noscript><p>Randevu oluşturmak için tarayıcında JavaScript'i etkinleştir.</p></noscript>
-    </div>
-  </main>
-
-  <footer><div class="wrap footer-inner"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span>Akıllı Klinik</a><p>Web Tasarımının Temelleri · Final projesi</p></div></footer>
-</body>
-</html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akıllı Klinik | Yüz Estetiği ve Randevu</title>
+<meta name="description" content="Yüz estetiği branşlarını 3D inceleyin, hekimleri tanıyın ve uygun bir görüşme saati seçin.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="visual.js"></script>
+</head><body><header></header><main id="main"></main>
+<dialog id="modal"></dialog><aside id="support" hidden></aside>
+<button id="help" aria-expanded="false" aria-controls="support"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11a9 9 0 0 1-12 8.5L3 21l1-5A9 9 0 1 1 21 11Z"/><path d="M8 10h8m-8 4h5"/></svg></button>
+<div id="toast" role="status" hidden></div></body></html>
