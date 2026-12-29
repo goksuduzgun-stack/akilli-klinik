@@ -171,8 +171,6 @@ class Handler(BaseHTTPRequestHandler):
         if not re.fullmatch(r'/api/[A-Za-z]+',self.path) or self.headers.get('Origin')!=ORIGIN or self.headers.get('Host')!=HOST or self.headers.get_content_type()!='application/json':
             return self.reply({'error':'invalid'},403)
         action=self.path.rsplit('/',1)[-1]
-        if PUBLIC and action in ('message','photo'):
-            return self.reply({'error':'demoContent'},403)
         limit=PUBLIC and action in ('register','login')
         if limit and not AUTH_LIMIT.acquire(blocking=False):
             return self.reply({'error':'busy'},429)

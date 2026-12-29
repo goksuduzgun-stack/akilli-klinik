@@ -5,10 +5,10 @@ header nav a{display:flex;align-items:center;min-height:44px}
 header nav a[aria-current]{text-decoration:underline;text-underline-offset:.4em;color:#265b84}
 header a.pill{display:inline-flex}
 .contact-layout{min-height:calc(100svh - var(--head));display:grid;grid-template-columns:1fr;gap:32px;align-content:center;background:radial-gradient(ellipse at 100% 25%,var(--mist),white 70%)}
-.contact-layout form{display:grid;gap:7px;padding:clamp(20px,4vw,44px);border-radius:24px;border:1px solid var(--line);background:white}
+.contact-layout form{display:grid;gap:7px;padding:clamp(20px,4vw,44px);border-radius:var(--radius-panel);border:1px solid var(--line);background:white}
 .contact-layout h2{font-size:38px;margin:0 0 12px}
 .contact-layout :is(input,select,textarea){width:100%;min-height:44px}
-.contact-layout textarea{font:inherit;color:inherit;padding:12px 16px;border:1px solid #bdcad6;border-radius:12px;resize:vertical}
+.contact-layout textarea{font:inherit;color:inherit;padding:12px 16px;border:1px solid #bdcad6;border-radius:var(--radius-control);resize:vertical}
 .contact-layout [aria-invalid=true]{border-color:#a12438}
 .contact-layout .field-error{color:#8d2332;text-transform:none;letter-spacing:normal;min-height:12px}
 .contact-layout .pill{justify-self:start;min-height:44px}
@@ -16,7 +16,11 @@ header a.pill{display:inline-flex}
 .missing{min-height:74svh;display:grid;align-content:center;background:radial-gradient(ellipse at 85% 30%,var(--mist),white 75%)}
 .missing h1{max-width:18ch}
 .page-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-@media(min-width:760px){.contact-layout{grid-template-columns:1fr 1fr;gap:7vw;align-items:start}}
+@media(min-width:760px){
+ .contact-layout{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,2vw,30px);align-items:start}
+ .contact-layout>div{grid-column:span 5}
+ .contact-layout form{grid-column:7/-1}
+}
 @media(max-width:1190px){header #menu{display:inline-grid}header nav{display:none}header nav.open{display:grid;gap:4px}}
 @media(max-width:380px){header{gap:7px}header a.pill{padding-inline:8px}header #lang{padding-right:0}}
 @media(pointer:coarse){.choices button,.regions button,.controls button,.filters button,.actions button,.close,.beacon{min-height:44px;min-width:44px}}
@@ -24,3 +28,7 @@ header a.pill{display:inline-flex}
 .enable-model{position:absolute;z-index:2;bottom:5%;left:50%;translate:-50% 0;min-height:44px;white-space:nowrap}
 .model .enable-model{bottom:-5%}
 @media(max-width:800px){.model .enable-model{bottom:-12%}}
+
+.skip-link{position:fixed;z-index:100;top:8px;left:var(--side);padding:12px 18px;border-radius:var(--radius-control);background:white;transform:translateY(-150%)}
+.skip-link:focus{transform:none}
+#main:focus{outline:none}

@@ -70,6 +70,6 @@ Teslim paketinde tarayıcı bileşenleri assets içinde hazırdır. GitHub kopya
 
 ## Teknolojiler ve yayımlama
 
-HTML5, CSS, JavaScript, Python, SQLite, Three.js ve MediaPipe kullanılır. Türkçe ve İngilizce sayfalar aynı navigasyonla çalışır. İletişim formu yerel olarak doğrulanır ve ekranda onay gösterir.
+HTML5, CSS, JavaScript, Python, SQLite, Three.js ve MediaPipe kullanılır. Türkçe ve İngilizce sayfalar aynı navigasyonla çalışır. Mobilde ilk yüklemede 3D sahnelerin hafif önizlemeleri gösterilir. 3D düğmeleri gerçek modelleri açar. İletişim formu yerel olarak doğrulanır ve ekranda onay gösterir.
 
-Render Python Web Service için build komutu `npm ci && sh build.sh`, başlangıç komutu `python3 server.py` ve sağlık yolu `/healthz` değeridir. Render adresi `RENDER_EXTERNAL_URL` üzerinden alınır. Ücretsiz yayında geçici SQLite kullanılır. Sunucu yeniden başladığında örnek hesap ve randevular sıfırlanabilir. Çevrimiçi eğitim demosu serbest metinli doktor mesajlarını ve fotoğraf günlüğü yüklemelerini kapatır. Nova Deneyimi örnek bakım sürecini hesap açmadan gösterir.
+Render Python Web Service için build komutu `npm ci && sh build.sh`, başlangıç komutu `python3 server.py` ve sağlık yolu `/healthz` değeridir. Render adresi `RENDER_EXTERNAL_URL` üzerinden alınır. Ücretsiz yayında geçici SQLite kullanılır. Sunucu yeniden başladığında örnek hesap ve randevular sıfırlanabilir. Canlı sitede de yalnızca kurgusal mesajlar ve temsili fotoğraflar kullanın. Nova Deneyimi örnek bakım sürecini hesap açmadan gösterir.

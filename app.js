@@ -17,7 +17,7 @@ const notes=[
  t('Kaş çizgisi, göz kapağı ve göz altı geçişini birlikte keşfedin.','Explore the brow line, eyelids and under-eye contours together.'),
  t('Cildin yüzey dokusu ve ton farklılıkları üzerine bir görüşme planlayın.','Plan a consultation about skin texture and differences in tone.'),
  t('Dudak konturunu, üst ve alt dudağın birbirine oranını inceleyin.','Explore the lip contour and the proportions of the upper and lower lip.')]
-const errors={demoContent:t('Canlı eğitim demosunda mesaj ve günlük fotoğraf kaydedilmez.','The hosted course demo does not save messages or journal photos.'),format:t('3–32 karakterli kullanıcı adı (a-z, 0-9, . _ -) ve en az 8 karakterli parola girin.','Use a 3–32 character username (a-z, 0-9, . _ -) and at least 8 password characters.'),login:t('Kullanıcı adı veya parola yanlış.','Invalid username or password.'),exists:t('Bu kullanıcı adı alınmış.','Username taken.'),busy:t('Saat dolu. Başka bir saat seçin.','Slot unavailable. Choose another time.'),auth:t('Yeniden giriş yapın.','Please sign in again.'),stale:t('Kayıt değişti. Paneli yenileyin.','Visit changed. Refresh the panel.')}
+const errors={format:t('3–32 karakterli kullanıcı adı (a-z, 0-9, . _ -) ve en az 8 karakterli parola girin.','Use a 3–32 character username (a-z, 0-9, . _ -) and at least 8 password characters.'),login:t('Kullanıcı adı veya parola yanlış.','Invalid username or password.'),exists:t('Bu kullanıcı adı alınmış.','Username taken.'),busy:t('Saat dolu. Başka bir saat seçin.','Slot unavailable. Choose another time.'),auth:t('Yeniden giriş yapın.','Please sign in again.'),stale:t('Kayıt değişti. Paneli yenileyin.','Visit changed. Refresh the panel.')}
 async function api(a,data={}){
  const r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const result=await r.json()
@@ -277,6 +277,9 @@ async function chat(person){
 }
 async function boot(){
  document.documentElement.lang=en?'en':'tr'
+ main.tabIndex=-1
+ document.body.insertAdjacentHTML('afterbegin',`<a class="skip-link" href="#main">${t('İçeriğe geç','Skip to content')}</a>`)
+ $('.skip-link').onclick=event=>{event.preventDefault();main.focus();main.scrollIntoView()}
  if(en&&contactPage)document.title='Nova Klinik | Contact'
  else if(en&&missingPage)document.title='Nova Klinik | Page not found'
  else if(en&&smartPage)document.title='Nova Klinik | Digital clinic'
