@@ -19,21 +19,22 @@ function syncStory() {
 
   const travel = Math.max(1, story.offsetHeight - storyScreen.offsetHeight);
   const progress = Math.min(1, Math.max(0, window.scrollY / travel));
-  story.classList.toggle("story-started", progress > 0.02);
+  filmStage(progress);
   const start = Math.min(2.15, clinicVideo.duration / 5);
-  const end = Math.max(start, clinicVideo.duration - 1 / 24);
+  const end = Math.max(start, clinicVideo.duration * .63);
   const h=storyScreen.clientHeight, w=storyScreen.clientWidth;
   const fitted=Math.min(h,w*9/16);
-  const reveal=Math.max(0,1-progress*3);
+  const reveal=Math.max(0,1-progress);
   const mobile=w<=600;
   const zoom=Math.max((mobile?1.92:2.48)*h/fitted,w*1.58/(fitted*16/9));
-  story.style.setProperty("--zoom",1+(zoom-1)*reveal);
-  story.style.setProperty("--dx",mobile?"0px":Math.min(w*.125,Math.max(0,(zoom*fitted*1.05-w)/2))*reveal+"px");
-  story.style.setProperty("--dy",(mobile?-.13:.005)*h*reveal+"px");
-  story.style.setProperty("--fade",Math.max(0,1-progress*7));
-  document.querySelector("progress").value=progress;
+  const floor=Math.max(1.64*h/fitted,w*1.86/(fitted*16/9));
+  story.style.setProperty("--zoom",floor+(Math.max(zoom,floor)-floor)*reveal);
+  story.style.setProperty("--dx",mobile?"0px":w*(.1+.025*reveal)+"px");
+  story.style.setProperty("--dy",(mobile?-.10:.005)*h+"px");
+  story.style.setProperty("--fade",1);
+  story.querySelector("progress").value=progress;
   document.querySelector(".filmbar span").textContent="0"+Math.min(3,1+Math.floor(progress*3))+"　—　03";
-  pendingTime = start + progress * (end - start);
+  pendingTime = start + progress ** 2.1 * (end - start);
   seekToScroll();
 }
 
@@ -50,6 +51,7 @@ function setStoryMode() {
     byId(window.location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
   }
   clinicVideo.controls = !scrubbing;
+  if(!scrubbing)filmStage(0);
   if (scrubbing) {
     clinicVideo.pause();
     queueStorySync();

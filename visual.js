@@ -58,7 +58,7 @@ function scene(target,src,vs,fs,detail=false){
 function panorama(){
  const room=$('#room')
  room.tabIndex=0;room.ariaLabel=t('360° klinik, ok tuşlarını kullanın','360° clinic, use arrow keys')
- const ctx=scene(room,'assets/room.jpg','attribute vec2 p;varying vec2 v;void main(){gl_Position=vec4(p,0.,1.);v=p;}',`
+ const ctx=scene(room,'assets/room.webp','attribute vec2 p;varying vec2 v;void main(){gl_Position=vec4(p,0.,1.);v=p;}',`
  varying vec2 v;uniform float yaw,pitch,ratio;
  void main(){vec3 r=normalize(vec3(v.x*min(ratio,1.65),v.y*min(1.,1.65/ratio),1.));
  vec3 d=vec3(r.x,r.y*cos(pitch)+r.z*sin(pitch),r.z*cos(pitch)-r.y*sin(pitch));

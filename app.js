@@ -1,7 +1,8 @@
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const en=localStorage.lang==='en', t=(tr,eng)=>en?eng:tr
-const facePage=location.pathname.endsWith('branslar.html'), home=facePage?'index.html':''
+const contactPage=location.pathname.endsWith('/iletisim.html'), missingPage=document.body.dataset.page==='missing'
+const facePage=location.pathname.endsWith('branslar.html'), smartPage=location.pathname.endsWith('klinik.html'), home=facePage||smartPage||contactPage||missingPage?'/':''
 const main=$('main'),modal=$('#modal')
 let deps,docs,user={},state={visits:[],messages:[]},timer
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -16,7 +17,7 @@ const notes=[
  t('Kaş çizgisi, göz kapağı ve göz altı geçişini birlikte keşfedin.','Explore the brow line, eyelids and under-eye contours together.'),
  t('Cildin yüzey dokusu ve ton farklılıkları üzerine bir görüşme planlayın.','Plan a consultation about skin texture and differences in tone.'),
  t('Dudak konturunu, üst ve alt dudağın birbirine oranını inceleyin.','Explore the lip contour and the proportions of the upper and lower lip.')]
-const errors={format:t('3–32 karakterli kullanıcı adı (a-z, 0-9, . _ -) ve en az 8 karakterli parola girin.','Use a 3–32 character username (a-z, 0-9, . _ -) and at least 8 password characters.'),login:t('Kullanıcı adı veya parola yanlış.','Invalid username or password.'),exists:t('Bu kullanıcı adı alınmış.','Username taken.'),busy:t('Saat dolu. Başka bir saat seçin.','Slot unavailable. Choose another time.'),auth:t('Yeniden giriş yapın.','Please sign in again.'),stale:t('Kayıt değişti. Paneli yenileyin.','Visit changed. Refresh the panel.')}
+const errors={demoContent:t('Canlı eğitim demosunda mesaj ve günlük fotoğraf kaydedilmez.','The hosted course demo does not save messages or journal photos.'),format:t('3–32 karakterli kullanıcı adı (a-z, 0-9, . _ -) ve en az 8 karakterli parola girin.','Use a 3–32 character username (a-z, 0-9, . _ -) and at least 8 password characters.'),login:t('Kullanıcı adı veya parola yanlış.','Invalid username or password.'),exists:t('Bu kullanıcı adı alınmış.','Username taken.'),busy:t('Saat dolu. Başka bir saat seçin.','Slot unavailable. Choose another time.'),auth:t('Yeniden giriş yapın.','Please sign in again.'),stale:t('Kayıt değişti. Paneli yenileyin.','Visit changed. Refresh the panel.')}
 async function api(a,data={}){
  const r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const result=await r.json()
@@ -30,26 +31,38 @@ function notify(msg){
 const fail=e=>notify(e instanceof TypeError||e instanceof SyntaxError?t('Klinik sunucusuna ulaşılamadı.','Clinic server unavailable.'):e.message)
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 function show(html){
+ closeMap()
  modal.innerHTML='<button class="close" aria-label="'+t('Kapat','Close')+'">×</button>'+html+'<p role="alert"></p>'
  $('.close').onclick=()=>modal.close()
  if(!modal.open)modal.showModal()
  modal.querySelector('input,select,.pill')?.focus()
 }
 function header(){
- $('header').innerHTML=`<a class="logo" href="index.html"><i>✳</i> Akıllı Klinik</a><nav>
+ $('header').innerHTML=`<a class="logo" href="index.html"><i>✳</i> Nova Klinik</a><nav>
+ <a href="klinik.html#ayna">Nova Vision</a><a href="klinik.html" class="smartLink">${t("Dijital Klinik","Digital clinic")}</a>
  <a href="branslar.html">${t('Branşlarımız','Treatments')}</a>
  <a href="${home}#ekip">${team}</a><a href="${home}#karsilastir">${t('Öncesi & sonrası','Before & after')}</a>
- <a href="${home}#tur">${tour}</a></nav>
+ <a href="${home}#tur">${tour}</a><a href="/iletisim.html">${t("İletişim","Contact")}</a></nav>
  <button id="lang">${t('EN','TR')}</button><button id="account">${user.name?panel:signin}</button>
  ${link(home+'#randevu',book)}<button id="menu" aria-label="${t('Menü','Menu')}" aria-expanded="false">☰</button>`
  if(user.role)$('header .pill').outerHTML=link(home+'#randevularim',t('Takvim','Schedule'))
+ const current=contactPage?'a[href="/iletisim.html"]':facePage?'a[href="branslar.html"]':smartPage?'.smartLink':'.logo'
+ $('header '+current)?.setAttribute('aria-current','page')
+ $('#lang').setAttribute('aria-label',t('Switch to English','Türkçeye geç'))
+ $('header').onkeydown=event=>{
+  if(event.key==='Escape'&&$('nav').classList.contains('open')){
+   $('nav').classList.remove('open')
+   $('#menu').setAttribute('aria-expanded','false')
+   $('#menu').focus()
+  }
+ }
  $('#menu').onclick=e=>e.target.setAttribute('aria-expanded',$('nav').classList.toggle('open'))
  $('nav').onclick=()=>{$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)}
  $('#lang').onclick=()=>{localStorage.lang=t('en','tr');location.reload()}
  $('#account').onclick=()=>user.name?location.assign(home+'#randevularim'):auth()
 }
 function auth(register=false,after){
- show(`<small>AKILLI KLİNİK</small><h2>${register?t('Hasta üyeliği','Patient registration'):signin}</h2>
+ show(`<small>NOVA KLİNİK</small><h2>${register?t('Hasta üyeliği','Patient registration'):signin}</h2>
  <p>${t('Eğitim demosu. Gerçek kişisel veya sağlık bilgisi kullanmayın.','Teaching demo. Do not use real personal or health information.')}</p>
  <form id="login"><label>${t('Kullanıcı adı','Username')}<input autocomplete="username" required minlength="3" maxlength="32" name="username" placeholder="deniz_01"></label>
  <label>${t('Parola · en az 8 karakter','Password · 8 characters minimum')}<input required minlength="8" maxlength="100" name="password" type="password" autocomplete="${register?'new':'current'}-password"></label>
@@ -61,20 +74,20 @@ function auth(register=false,after){
    const f=e.target
    try{
     await api(register?'register':'login',{name:f.username.value,password:f.password.value})
-    user=await api('me');modal.close();header();$('#support').hidden=true
-    if(!facePage){await dashboard();if(!after&&!user.role)await refreshSlots()}
+    user=await api('me');startReminder();modal.close();header();$('#support').hidden=true
+    if(!home){await dashboard();if(!after&&!user.role)await refreshSlots()}
     if(after&&!user.role)after()
-    else {location.assign(home+'#randevularim');if(!facePage)$('#randevularim').scrollIntoView()}
+    else {location.assign(home+'#randevularim');if(!home)$('#randevularim').scrollIntoView()}
    }catch(err){modal.querySelector('[role=alert]').textContent=err.message}
  }
 }
 function portrait(d){return `<div class="doctorPic" style="background-position:${(d.i%3)*50}% ${Math.floor(d.i/3)*50}%"></div>`}
 function landing(){
  main.innerHTML=`<section id="video-story"><div class="screen">
- <video id="clinic-video" preload="auto" muted playsinline poster="assets/klinik-kapak.jpg" aria-label="${t('Klinik tanıtımı','Clinic film')}"><source src="assets/klinik-tanitim.mp4" type="video/mp4"></video>
+ <video id="clinic-video" preload="metadata" muted playsinline poster="assets/klinik-kapak.jpg" aria-label="${t('Klinik tanıtımı','Clinic film')}"><source src="assets/klinik-tanitim.mp4" type="video/mp4"></video>
  <div class="veil"></div><div class="headline"><small>${t('YÜZ ESTETİĞİ','FACIAL AESTHETICS')}　 /　 İSTANBUL</small>
  <h1>${t('Yüzünüzün<br><em>kendi dengesi.</em>','Naturally<br><em>in balance.</em>')}</h1>
- ${link('branslar.html',explore)}</div>
+ ${link('branslar.html',explore)} <a class="tourLink" href="klinik.html">${t('Dijital kliniği keşfet','Explore digital clinic')} ↗</a></div>
  <div class="filmbar"><span>01　—　03</span><progress max="1" value="0"></progress><a href="#ekip">${t('Videoyu geç','Skip film')} ↓</a></div></div></section>
  <section class="section" id="ekip"><small>01　/　${t('HEKİMLER','CLINICIANS')}</small>
  <div class="row"><h2>${team}</h2><div class="arrows"><button aria-label="${t('Önceki','Previous')}">←</button><button aria-label="${t('Sonraki','Next')}">→</button></div></div>
@@ -89,7 +102,8 @@ function landing(){
  <label>${t('Doktor','Doctor')}<select id="doctor" required disabled></select></label>
  <div id="calendar"></div><p id="summary" aria-live="polite"></p><button id="confirm" class="pill" disabled>${t('Randevuyu onayla','Confirm visit')} →</button></form></section>
  <section class="section" id="randevularim"></section>
- <footer><a class="logo" href="#"><i>✳</i> Akıllı Klinik</a><span>${t('Web Tasarımının Temelleri · Eğitim projesi','Web Design Fundamentals · Student project')}</span><a href="#">↑ ${t('Başa dön','Back to top')}</a></footer>`
+ ${siteFooter()}`
+ novaLanding()
  function cards(filter){
   $('#doctors').innerHTML=docs.filter(d=>!filter||d.dep===filter).map(d=>`<a class="profile" href="?doctor=${d.id}#randevu">${portrait(d)}<div class="bio">${notes[deps.indexOf(d.dep)]}<br><b>${book} ↗</b></div><h3>${d.name} ↗</h3><p>${label(d.dep)}</p></a>`).join('')
   if(user.role)$$('.profile').forEach(b=>{b.href='#randevularim';b.querySelector('b').textContent=t('Takvim ↗','Schedule ↗')})
@@ -137,7 +151,18 @@ function booking(){
  doc.onchange=refreshSlots
  const query=new URLSearchParams(location.search),d=docs.find(d=>d.id===query.get('doctor'))
  dep.value=d?.dep.id||query.get('brans')||'';dep.onchange()
- if(d){doc.value=d.id;refreshSlots()}
+ if(d){
+  doc.value=d.id
+  const suggested=query.get('slot')
+  refreshSlots().then(()=>{
+   if(!suggested||doc.value!==d.id)return
+   const dates=$('#calendar select')
+   if(!dates||![...dates.options].some(o=>o.value===suggested.slice(0,10)))return
+   dates.value=suggested.slice(0,10);dates.onchange()
+   const option=$$('#calendar input').find(x=>x.value===suggested)
+   if(option)option.click()
+  })
+ }
  $('#booking').onsubmit=e=>{
   e.preventDefault()
   const details={doctor:doc.value,slot:new FormData(e.target).get('slot')}
@@ -163,6 +188,7 @@ async function dashboard(){
   box.querySelector('button').onclick=()=>auth();return
  }
  state=await api('panel')
+ if(user.role==='admin')return adminView(box)
  const staff=!!user.role
  if(staff){
   $$('.profile').forEach(b=>b.href='#randevularim')
@@ -171,12 +197,13 @@ async function dashboard(){
  box.innerHTML=`<small>${staff?t('DOKTOR PANELİ','DOCTOR DASHBOARD'):t('HASTA PANELİ','PATIENT DASHBOARD')}　 /　 ${staff?nameOf(user.name):esc(user.name)}</small>
  <div class="row"><h2>${staff?t('Görüşmeler','Visits'):t('Randevularım','My visits')}</h2><button id="logout" class="under">${t('Çıkış','Sign out')}</button></div>
  <div class="filters"><button aria-pressed="true">${t('Tümü','All')}</button><button>${t('Takip takvimi','Follow-up calendar')}</button><button>${msg}</button><button>↻ ${t('Yenile','Refresh')}</button></div>
- <div id="visits"></div>`
+ <div id="daily"></div><div id="visits"></div>`
  $('#logout').onclick=async()=>{await api('logout');location.replace('index.html')}
  const tabs=$$('#randevularim .filters button')
  tabs[2].onclick=()=>chat();tabs[3].onclick=dashboard
  function render(only){
   tabs.slice(0,2).forEach((b,i)=>b.setAttribute('aria-pressed',Number(only)===i))
+  dailySummary();liveBoard()
   const visits=state.visits.filter(v=>!only||v.kind==='follow')
   $('#month')?.remove()
   if(only) monthGrid(visits.filter(v=>v.status==='active'))
@@ -185,13 +212,14 @@ async function dashboard(){
    const action=(a,s)=>`<button data-id="${v.id}" data-action="${a}">${s}</button>`
    return `<article><div><small>${v.kind==='follow'?follow:t('Görüşme','Consultation')} · ${active?t('Planlandı','Scheduled'):v.status==='done'?t('Tamamlandı','Completed'):t('İptal edildi','Cancelled')}</small>
    <h3>${dateText(v.slot)} · ${v.slot.slice(11)}</h3>${staff?esc(v.patient):nameOf(v.doctor)} · ${label(docs.find(d=>d.id===v.doctor).dep)}</div>
-   <div class="actions">${active?action('move',change)+action('cancel',cancel):''}${staff&&active?action('done',t('Tamamla','Complete')):''}${staff&&v.status!=='cancelled'?action('follow',t('Kontrol planla','Schedule follow-up')):''}${action('chat',msg)}</div></article>`
+   <div class="actions">${visitActions(v)}${active?action('move',change)+action('cancel',cancel):''}${staff&&active?action('done',t('Tamamla','Complete')):''}${staff&&v.status!=='cancelled'?action('follow',t('Kontrol planla','Schedule follow-up')):''}${action('chat',msg)}</div></article>`
   }).join('')||`<p>${only?t('Doktorunuzun planladığı kontroller burada görünür.','Your doctor’s scheduled follow-ups will appear here.'):t('Henüz randevu yok.','No appointments yet.')}</p>`
   $$('#visits button').forEach(b=>b.onclick=()=>manage(b.dataset.action,state.visits.find(v=>v.id===+b.dataset.id)))
  }
  tabs[0].onclick=()=>render(false);tabs[1].onclick=()=>render(true);render(false)
 }
 async function manage(a,v){
+ if(['pass','call','care','queue','remind'].includes(a))return smartAction(a,v)
  if(a==='chat')return chat(user.role?v.patient:v.doctor)
  const pick=a==='move'||a==='follow'
  show(`<h2>${a==='cancel'?t('Randevu iptal edilsin mi?','Cancel visit?'):a==='done'?t('Görüşme bitti mi?','Complete visit?'):a==='follow'?follow:change}</h2>
@@ -205,16 +233,6 @@ async function manage(a,v){
  }
 }
 const support=$('#support')
-function help(){
- clearInterval(poll)
- support.hidden=false;$('#help').setAttribute('aria-expanded',true)
- support.innerHTML=`<small>${t('KLİNİK ASİSTANI · OTOMATİK','CLINIC ASSISTANT · AUTOMATED')}</small><h3>${t('Nasıl yardımcı olabilirim?','How can I help?')}</h3>
- <div id="answer" aria-live="polite"></div>
- <button>${t('Nasıl randevu alırım?','How do I book?')}</button><button>${t('Randevumu nasıl değiştiririm?','How do I reschedule?')}</button><button>${t('Branşları keşfet','Explore treatments')}</button>
- <button>${user.role?msg:t('Doktora yaz','Message a doctor')} ↗</button>`
- const replies=[[t('Branş, doktor ve saat seçin. Onay sırasında giriş yapabilirsiniz.','Choose a treatment, doctor and time. Sign in at confirmation.'),home+'#randevu',book],[t('Panelinizde randevunun yanında “Saat değiştir” seçeneğini kullanın.','Choose Reschedule next to your visit on the dashboard.'),home+'#randevularim',panel],[t('Yüz modelinde bir noktaya dokunun.','Tap a point on the face model.'),'branslar.html',explore]]
- $$('#support button').forEach((b,i)=>b.onclick=()=>{if(i===3)return user.name?chat():auth(false,()=>chat());const [copy,url,title]=replies[i];$('#answer').innerHTML=copy+'<br>'+link(url,title);$('#answer a').onclick=()=>support.hidden=true})
-}
 $('#help').ariaLabel=t('Destek','Support')
 $('#help').onclick=()=>{if(support.hidden)help();else{support.hidden=true;$('#help').setAttribute('aria-expanded',false)}}
 let poll
@@ -259,11 +277,17 @@ async function chat(person){
 }
 async function boot(){
  document.documentElement.lang=en?'en':'tr'
- if(en)document.title='Akıllı Klinik | '+(facePage?'3D facial aesthetics':'Facial aesthetics & appointments')
+ if(en&&contactPage)document.title='Nova Klinik | Contact'
+ else if(en&&missingPage)document.title='Nova Klinik | Page not found'
+ else if(en&&smartPage)document.title='Nova Klinik | Digital clinic'
+ else if(en)document.title='Nova Klinik | '+(facePage?'3D facial aesthetics':'Facial aesthetics & appointments')
  deps=await fetch('clinic.json').then(r=>r.json())
  docs=deps.flatMap(dep=>dep.doctors.map(d=>({...d,dep}))).map((d,i)=>({...d,i}))
  try{user=await api('me')}catch(err){fail(err)}
  header()
+ initSmart()
+ if(contactPage||missingPage)return secondaryPage()
+ if(smartPage)return clinicTour()
  if(facePage) return journey()
  landing();booking();comparison();panorama();await dashboard()
  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})

@@ -55,14 +55,14 @@ progress::-webkit-progress-bar{background:#ffffff65}progress::-webkit-progress-v
 #doctors{display:flex;gap:20px;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
 .profile{position:relative;flex:0 0 calc((100% - 60px)/4);scroll-snap-align:start}
 .profile:before{content:"";display:block;padding-top:100%}
-.doctorPic{background-image:url(assets/team.jpg);background-size:303% 303%;aspect-ratio:1;height:auto;border-radius:18px}
+.doctorPic{background-image:url(assets/team.webp);background-size:303% 303%;aspect-ratio:1;height:auto;border-radius:18px}
 .bio{height:auto;aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:7%;background:linear-gradient(transparent,#0d2138eb 68%);color:white;border-radius:18px;opacity:0;transition:.4s;font-size:clamp(13px,1.05vw,17px)}
 .profile:hover .bio,.profile:focus .bio{opacity:1}
 .profile h3{margin:18px 0 2px}
 .split{display:grid;grid-template-columns:4fr 6fr;gap:7%;align-items:center;background:var(--mist)}
 #compare{width:100%;max-width:760px;justify-self:center}
 .profileSet{position:relative;--pos:84%;aspect-ratio:1.5;overflow:hidden;border-radius:18px;background:#acbfd3;isolation:isolate}
-.profileSet>div{position:absolute;inset:0 50% 0 0;background:url(assets/profile.jpg) left center/200% 100% no-repeat}
+.profileSet>div{position:absolute;inset:0 50% 0 0;background:url(assets/profile.webp) left center/200% 100% no-repeat}
 .profileSet .result{inset:0 0 0 50%;background-position:right center}
 .profileSet.slide>div{inset:0;background-size:200% auto;background-position-y:47%}
 .profileSet.slide .initial{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
@@ -77,7 +77,7 @@ progress::-webkit-progress-bar{background:#ffffff65}progress::-webkit-progress-v
 .modes [aria-pressed=true]{background:var(--ink);color:white}
 @media(max-width:500px){.modes button{font-size:12px;padding:10px}.profileSet{border-radius:12px}}
 #tur{position:relative;height:78svh;min-height:410px;overflow:hidden;color:white;background:#654f45}
-#room{background:url(assets/room.jpg) center/auto 200%;cursor:grab;touch-action:pan-y}
+#room{background:url(assets/room.webp) center/auto 200%;cursor:grab;touch-action:pan-y}
 #room:active,#mesh:active{cursor:grabbing}
 .tourTitle{position:absolute;left:0;bottom:0;width:100%;padding:8% var(--side) 5%;background:linear-gradient(transparent,#071425c9);pointer-events:none}
 .tourTitle p{color:white}

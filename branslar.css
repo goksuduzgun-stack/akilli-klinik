@@ -2,7 +2,7 @@
 .stage{height:calc(100svh - var(--head));position:sticky;top:var(--head);display:grid;grid-template-columns:52% 48%;align-items:center;padding:0 5%}
 .model{position:relative;width:min(46vw,73svh);aspect-ratio:1;justify-self:center}
 #mesh{cursor:grab;touch-action:pan-y}
-#mesh.fallback{background:url(assets/portrait-detail.jpg) center / cover;border-radius:50%}
+#mesh.fallback{background:url(assets/portrait-detail.webp) center / cover;border-radius:50%}
 .point{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:none}
 .point:before,.point:after{content:'';position:absolute;border-radius:50%;pointer-events:none}
 .point:before{background:white;width:6px;height:6px;box-shadow:0 0 5px #10213c80}

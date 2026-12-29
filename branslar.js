@@ -9,12 +9,13 @@ async function journey(){
  <button class="overview" hidden>⤢  ${t("Tüm yüz","Full face")}</button><div class="turn"><button aria-label="${t('Sola','Left')}">←</button>${t('Döndürmek için sürükleyin','Drag to rotate')}<button aria-label="${t('Sağa','Right')}">→</button></div></div>
  <div class="detail"><small>${explore}　 /　 3D</small><div class="regions">${regions.map((d,i)=>`<button>${[t('Göz','Eyes'),t('Burun','Nose'),t('Dudak','Lips'),t('Çene','Chin'),t('Cilt','Skin')][i]}</button>`).join('')}</div>
  <div id="copy"></div><button id="next"></button></div></div></div>`
+ main.insertAdjacentHTML('beforeend',siteFooter())
  const mesh=$('#mesh')
  const pins=$$('.point'),tabs=$$('.regions button')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let active=-1,angle=0,target=0,offset=0,center=0,scale=.92,zoom=.92,frame,ctx
  const model=await fetch('assets/bust.json').then(r=>r.json()).catch(()=>null)
- if(model)ctx=scene(mesh,'assets/albedo.jpg',`
+ if(model)ctx=scene(mesh,'assets/albedo.webp',`
  attribute vec3 p,normal;
  attribute vec2 texcoord;
  uniform float angle,scale,offset,pan;
