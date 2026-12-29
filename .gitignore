@@ -2,3 +2,11 @@ __pycache__/
 *.sqlite*
 doktorlar.txt
 .DS_Store
+yonetici.txt
+node_modules/
+# Rebuilt from package-lock.json and the checksum-verified model by build.sh
+assets/rooms.js
+assets/vendor.js
+assets/vision_bundle.mjs
+assets/vision_wasm*
+assets/face.task
