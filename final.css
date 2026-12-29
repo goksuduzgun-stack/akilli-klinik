@@ -23,7 +23,23 @@ header a.pill{display:inline-flex}
 }
 @media(max-width:1190px){header #menu{display:inline-grid}header nav{display:none}header nav.open{display:grid;gap:4px}}
 @media(max-width:380px){header{gap:7px}header a.pill{padding-inline:8px}header #lang{padding-right:0}}
-@media(pointer:coarse){.choices button,.regions button,.controls button,.filters button,.actions button,.close,.beacon{min-height:44px;min-width:44px}}
+/* Keep the full control tappable even when the visible icon is smaller. */
+@media (max-width:800px), (pointer:coarse){
+ :root{--touch-target:44px}
+ body button,
+ :is(.pill,.tourLink,.under,.filmbar a,.experts a,.choices a,footer a){
+  min-inline-size:var(--touch-target);
+  min-block-size:var(--touch-target);
+ }
+ :is(.tourLink,.under,.filmbar a,.choices a,footer a){
+  display:inline-flex;
+  align-items:center;
+ }
+ input[type="range"],.slots label>span{min-block-size:var(--touch-target)}
+ .slots label>span{display:grid;place-items:center;min-inline-size:var(--touch-target)}
+ header nav.open{max-height:calc(100dvh - var(--head));overflow-y:auto}
+ #month .days{grid-template-columns:repeat(7,minmax(var(--touch-target),1fr));gap:0;overflow-x:auto}
+}
 .plan-preview{background:url(/assets/floor-preview.webp) center/contain no-repeat}
 .enable-model{position:absolute;z-index:2;bottom:5%;left:50%;translate:-50% 0;min-height:44px;white-space:nowrap}
 .model .enable-model{bottom:-5%}
