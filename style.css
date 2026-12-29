@@ -77,7 +77,7 @@ progress::-webkit-progress-bar{background:#ffffff65}progress::-webkit-progress-v
 .modes [aria-pressed=true]{background:var(--ink);color:white}
 @media(max-width:500px){.modes button{font-size:12px;padding:10px}.profileSet{border-radius:12px}}
 #tur{position:relative;height:78svh;min-height:410px;overflow:hidden;color:white;background:#654f45}
-#room{background:url(assets/room.webp) center/auto 200%;cursor:grab;touch-action:pan-y}
+#room{background:var(--mist) center/auto 200%;cursor:grab;touch-action:pan-y}
 #room:active,#mesh:active{cursor:grabbing}
 .tourTitle{position:absolute;left:0;bottom:0;width:100%;padding:8% var(--side) 5%;background:linear-gradient(transparent,#071425c9);pointer-events:none}
 .tourTitle p{color:white}

@@ -57,6 +57,7 @@ function scene(target,src,vs,fs,detail=false){
 }
 function panorama(){
  const room=$('#room')
+ room.style.backgroundImage='url(/assets/room.webp)'
  room.tabIndex=0;room.ariaLabel=t('360° klinik, ok tuşlarını kullanın','360° clinic, use arrow keys')
  const ctx=scene(room,'assets/room.webp','attribute vec2 p;varying vec2 v;void main(){gl_Position=vec4(p,0.,1.);v=p;}',`
  varying vec2 v;uniform float yaw,pitch,ratio;

@@ -38,7 +38,7 @@ function show(html){
  modal.querySelector('input,select,.pill')?.focus()
 }
 function header(){
- $('header').innerHTML=`<a class="logo" href="index.html"><i>✳</i> Nova Klinik</a><nav>
+ $('header').innerHTML=`<a class="logo" href="/"><i aria-hidden="true">✳</i> Nova Klinik</a><nav>
  <a href="klinik.html#ayna">Nova Vision</a><a href="klinik.html" class="smartLink">${t("Dijital Klinik","Digital clinic")}</a>
  <a href="branslar.html">${t('Branşlarımız','Treatments')}</a>
  <a href="${home}#ekip">${team}</a><a href="${home}#karsilastir">${t('Öncesi & sonrası','Before & after')}</a>
@@ -48,7 +48,7 @@ function header(){
  if(user.role)$('header .pill').outerHTML=link(home+'#randevularim',t('Takvim','Schedule'))
  const current=contactPage?'a[href="/iletisim.html"]':facePage?'a[href="branslar.html"]':smartPage?'.smartLink':'.logo'
  $('header '+current)?.setAttribute('aria-current','page')
- $('#lang').setAttribute('aria-label',t('Switch to English','Türkçeye geç'))
+ $('#lang').setAttribute('aria-label',t('EN · Switch to English','TR · Türkçeye geç'))
  $('header').onkeydown=event=>{
   if(event.key==='Escape'&&$('nav').classList.contains('open')){
    $('nav').classList.remove('open')
@@ -96,7 +96,7 @@ function landing(){
  <section id="karsilastir" class="section split"><div><small>02　/　${t('PROFİL ÇALIŞMASI','PROFILE STUDY')}</small><h2>${t('Öncesi &<br><em>sonrası</em>','Before &<br><em>after</em>')}</h2>
  <p>${t('Burun sırtını ve uç açısını yan yana inceleyin veya kaydırarak karşılaştırın.','Compare the bridge and tip side by side or drag the divider over the profile.')}</p>
  <p class="fine">${t('Görseller yapay zekâyla hazırlanmıştır. Gerçek hasta sonucu veya tedavi tahmini değildir.','AI-generated portraits. These do not show a patient outcome or predict treatment results.')}</p>${link('branslar.html#burun',t('Burun estetiği','Rhinoplasty'))}</div><div id="compare"></div></section>
- <section id="tur"><div id="room"></div><div class="tourTitle"><small>03　/　360°</small><h2>${tour}</h2><p>${t('Temsili klinik · Etrafınıza bakmak için sürükleyin.','Concept clinic · Drag to look around.')}</p></div><div class="arrows"><button aria-label="${t('Sola dön','Turn left')}">←</button><button aria-label="${t('Sağa dön','Turn right')}">→</button></div></section>
+ <section id="tur"><div id="room" role="img" aria-label="${t('360° klinik','360° clinic')}"></div><div class="tourTitle"><small>03　/　360°</small><h2>${tour}</h2><p>${t('Temsili klinik · Etrafınıza bakmak için sürükleyin.','Concept clinic · Drag to look around.')}</p></div><div class="arrows"><button aria-label="${t('Sola dön','Turn left')}">←</button><button aria-label="${t('Sağa dön','Turn right')}">→</button></div></section>
  <section class="section split" id="randevu"><div><small>04　/　${t('GÖRÜŞME','CONSULTATION')}</small><h2>${book}</h2><p>${t('Önümüzdeki 30 gün içinden bir saat seçin. Tüm saatler İstanbul saatidir.','Select a time in the next 30 days. All times are in Istanbul time.')}</p><p class="fine">${t('Eğitim demosu · Gerçek randevu oluşturmaz.','Teaching demo · No real appointments.')}</p></div>
  <form id="booking"><label>${t('Branş','Treatment')}<select id="department" required><option value="">${t('Branş seçin','Select treatment')}</option>${deps.map(d=>`<option value="${d.id}">${label(d)}</option>`).join('')}</select></label>
  <label>${t('Doktor','Doctor')}<select id="doctor" required disabled></select></label>
@@ -289,7 +289,14 @@ async function boot(){
  if(contactPage||missingPage)return secondaryPage()
  if(smartPage)return clinicTour()
  if(facePage) return journey()
- landing();booking();comparison();panorama();await dashboard()
+ landing();booking();comparison()
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return
+  observer.disconnect()
+  panorama()
+ },{rootMargin:'220px'})
+ observer.observe($('#tur'))
+ await dashboard()
  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})
 }
 addEventListener('DOMContentLoaded',boot)

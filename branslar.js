@@ -4,7 +4,7 @@ async function journey(){
  const points=[[-.285,.225,.447],[0,.069,.686],[0,-.115,.595],[0,-.297,.526],[.252,.061,.475]]
  const angles=[.09,-.66,.16,.55,-.35]
  main.innerHTML=`<div class="journey"><div class="stage"><div class="model">
- <div id="mesh" tabindex="0" aria-label="${t('3D yüz, döndürmek için ok tuşlarını kullanın','3D face, rotate with arrow keys')}"></div>
+ <div id="mesh" role="group" tabindex="0" aria-label="${t('3D yüz, döndürmek için ok tuşlarını kullanın','3D face, rotate with arrow keys')}"></div>
  ${regions.map(d=>`<button class="point" aria-label="${label(d)}"></button>`).join('')}
  <button class="overview" hidden>⤢  ${t("Tüm yüz","Full face")}</button><div class="turn"><button aria-label="${t('Sola','Left')}">←</button>${t('Döndürmek için sürükleyin','Drag to rotate')}<button aria-label="${t('Sağa','Right')}">→</button></div></div>
  <div class="detail"><small>${explore}　 /　 3D</small><div class="regions">${regions.map((d,i)=>`<button>${[t('Göz','Eyes'),t('Burun','Nose'),t('Dudak','Lips'),t('Çene','Chin'),t('Cilt','Skin')][i]}</button>`).join('')}</div>

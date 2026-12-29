@@ -2,6 +2,8 @@
 
 Türkçe ve İngilizce yüz estetiği kliniği eğitim demosu. Yalnızca örnek hesaplar kullanın. Gerçek hastalar ve tıbbi kararlar için tasarlanmamıştır.
 
+[Canlı site](https://nova-klinik.onrender.com/)
+
 ## Başlatma
 
 Python 3.10 veya daha yeni bir sürüm ve Europe/Istanbul saat dilimi verileri gerekir. macOS'ta proje klasöründen aşağıdaki komutu çalıştırın.

@@ -20,7 +20,7 @@ async function clinicTour(){
  main.innerHTML=`<section class="atrium"><div class="intro"><small>İSTANBUL　 /　 ${smartName}</small>
  <h1>${t('Kliniğin içinde<br><em>bir yolculuk.</em>','Inside the<br><em>smart clinic.</em>')}</h1>
  <div id="steps">${steps.map(([title,desc],i)=>`<button><b>0${i+1}</b><span>${title}<strong>${desc}</strong></span><i>↗</i></button>`).join('')}</div><div id="stepCopy" aria-live="polite"></div>${demoButton()}</div>
- <div class="plan"><div id="floor" tabindex="0" aria-label="${tour}"></div><div class="controls"><button aria-label="${t('Sola','Left')}">←</button><small>${t('3D · Sürükleyerek döndürün','3D · Drag to rotate')}</small><button aria-label="${t('Sağa','Right')}">→</button></div></div></section><section id="ayna"></section>${siteFooter()}`
+ <div class="plan"><div id="floor" role="group" tabindex="0" aria-label="${tour}"></div><div class="controls"><button aria-label="${t('Sola','Left')}">←</button><small>${t('3D · Sürükleyerek döndürün','3D · Drag to rotate')}</small><button aria-label="${t('Sağa','Right')}">→</button></div></div></section><section id="ayna"></section>${siteFooter()}`
  function select(i){
   const [,,copy,url,action]=steps[i]
   for(const group of ['#steps button','.beacon'])$$(group).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))

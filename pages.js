@@ -40,7 +40,7 @@ function secondaryPage(){
    'contact-topic':t('Bir konu seçin.','Choose a topic.'),
    'contact-message':t('Mesaj 10–500 karakter arasında olmalı.','Enter a message with 10–500 characters.')
   }
-  const valid=field.validity.valid&&field.value.trim().length>=Math.max(1,field.minLength)
+  const valid=field.validity.valid&&field.value.trim().length>=Math.max(1,field.minLength??0)
   field.setAttribute('aria-invalid',String(!valid))
   document.getElementById(field.id+'-error').textContent=valid?'':errors[field.id]
   return valid
