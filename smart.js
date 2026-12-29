@@ -20,7 +20,7 @@ async function clinicTour(){
  main.innerHTML=`<section class="atrium"><div class="intro"><small>İSTANBUL　 /　 ${smartName}</small>
  <h1>${t('Kliniğin içinde<br><em>bir yolculuk.</em>','Inside the<br><em>smart clinic.</em>')}</h1>
  <div id="steps">${steps.map(([title,desc],i)=>`<button><b>0${i+1}</b><span>${title}<strong>${desc}</strong></span><i>↗</i></button>`).join('')}</div><div id="stepCopy" aria-live="polite"></div>${demoButton()}</div>
- <div class="plan"><div id="floor" role="group" tabindex="0" aria-label="${tour}"></div><div class="controls"><button aria-label="${t('Sola','Left')}">←</button><small>${t('3D · Sürükleyerek döndürün','3D · Drag to rotate')}</small><button aria-label="${t('Sağa','Right')}">→</button></div></div></section><section id="ayna"></section>${siteFooter()}`
+ <div class="plan"><div id="floor" class="plan-preview" role="group" tabindex="0" aria-label="${tour}"><button type="button" class="enable-model pill">${t("3D turu başlat","Start 3D tour")} ↗</button></div><div class="controls route-controls" hidden><button aria-label="${t('Sola','Left')}">←</button><small>${t('3D · Sürükleyerek döndürün','3D · Drag to rotate')}</small><button aria-label="${t('Sağa','Right')}">→</button></div></div></section><section id="ayna"></section>${siteFooter()}`
  function select(i){
   const [,,copy,url,action]=steps[i]
   for(const group of ['#steps button','.beacon'])$$(group).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -31,17 +31,27 @@ async function clinicTour(){
  const start=[1,2].includes(initial)?initial:0
  select(start);mirror()
  if(location.hash==='#ayna')$('#ayna').scrollIntoView({behavior:'instant'})
+ const floor=$('#floor')
+ const activate=floor.querySelector('.enable-model')
+ async function loadTour(){
+ if(activate.disabled)return
+ activate.disabled=true
  try{
   const {floorPlan}=await import('./assets/rooms.js')
-  const turn=floorPlan($('#floor'),select)
+  const turn=floorPlan(floor,select)
+  activate.remove()
+  floor.classList.remove('plan-preview')
+  $('.route-controls').hidden=false
   drag($('#floor canvas'),dx=>turn(-dx*.009))
   $('#floor').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')turn(e.key==='ArrowLeft'?-.25:.25)}
-  $$('.controls button').forEach((b,i)=>b.onclick=()=>turn(i?.32:-.32))
-  select(start)
+  $$('.route-controls button').forEach((b,i)=>b.onclick=()=>turn(i?.32:-.32))
  }catch(e){
   $('#floor').innerHTML=link(home+'#tur',tour)
-  $('.controls').hidden=true
+  $('.route-controls').hidden=true
  }
+ }
+ activate.onclick=loadTour
+ if(matchMedia('(min-width:801px)').matches)loadTour()
 }
 function help(){
  clearInterval(poll)

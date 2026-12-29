@@ -4,9 +4,9 @@ async function journey(){
  const points=[[-.285,.225,.447],[0,.069,.686],[0,-.115,.595],[0,-.297,.526],[.252,.061,.475]]
  const angles=[.09,-.66,.16,.55,-.35]
  main.innerHTML=`<div class="journey"><div class="stage"><div class="model">
- <div id="mesh" role="group" tabindex="0" aria-label="${t('3D yüz, döndürmek için ok tuşlarını kullanın','3D face, rotate with arrow keys')}"></div>
- ${regions.map(d=>`<button class="point" aria-label="${label(d)}"></button>`).join('')}
- <button class="overview" hidden>⤢  ${t("Tüm yüz","Full face")}</button><div class="turn"><button aria-label="${t('Sola','Left')}">←</button>${t('Döndürmek için sürükleyin','Drag to rotate')}<button aria-label="${t('Sağa','Right')}">→</button></div></div>
+ <div id="mesh" class="fallback" role="group" tabindex="0" aria-label="${t('3D yüz, döndürmek için ok tuşlarını kullanın','3D face, rotate with arrow keys')}"></div>
+ ${regions.map(d=>`<button hidden class="point" aria-label="${label(d)}"></button>`).join('')}
+ <button class="enable-model pill" type="button">${t("3D yüzü aç","Open 3D face")} ↗</button><button class="overview" hidden>⤢  ${t("Tüm yüz","Full face")}</button><div class="turn" hidden><button aria-label="${t('Sola','Left')}">←</button>${t('Döndürmek için sürükleyin','Drag to rotate')}<button aria-label="${t('Sağa','Right')}">→</button></div></div>
  <div class="detail"><small>${explore}　 /　 3D</small><div class="regions">${regions.map((d,i)=>`<button>${[t('Göz','Eyes'),t('Burun','Nose'),t('Dudak','Lips'),t('Çene','Chin'),t('Cilt','Skin')][i]}</button>`).join('')}</div>
  <div id="copy"></div><button id="next"></button></div></div></div>`
  main.insertAdjacentHTML('beforeend',siteFooter())
@@ -14,7 +14,14 @@ async function journey(){
  const pins=$$('.point'),tabs=$$('.regions button')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let active=-1,angle=0,target=0,offset=0,center=0,scale=.92,zoom=.92,frame,ctx
- const model=await fetch('assets/bust.json').then(r=>r.json()).catch(()=>null)
+ let model
+ const activate=$('.model .enable-model')
+ let opening
+ async function loadModel(){
+ if(opening)return opening
+ activate.disabled=true
+ opening=(async()=>{
+ model=await fetch('assets/bust.json').then(r=>r.json()).catch(()=>null)
  if(model)ctx=scene(mesh,'assets/albedo.webp',`
  attribute vec3 p,normal;
  attribute vec2 texcoord;
@@ -147,7 +154,7 @@ async function journey(){
      image.src='assets/'+source
    }
    texture(1,'normal.jpg','detailMap','detailReady',true)
-   texture(2,'portrait-detail.jpg','skin','skinReady',true)
+   texture(2,'portrait-detail.webp','skin','skinReady',true)
    texture(3,'portrait-side.jpg','lateral','sideReady',true)
    ctx.render=()=>{
      if(!ctx.ready)return
@@ -156,12 +163,24 @@ async function journey(){
      uniform('angle',angle);uniform('offset',offset);uniform('scale',scale)
      g.drawElements(g.TRIANGLES,model.ix.length,g.UNSIGNED_SHORT,0)
    }
+   mesh.classList.remove('fallback')
+   $('.turn').hidden=false
+   activate.hidden=true
+   camera(active,false)
  }else{
+   activate.textContent=t('3D bu cihazda kullanılamıyor','3D is unavailable on this device')
    mesh.classList.add('fallback')
    $('.turn').hidden=true
    $('.detail small').textContent=explore
    pins.forEach(p=>p.hidden=true)
  }
+ })().catch(()=>{
+   activate.textContent=t('3D yüklenemedi','Could not load 3D')
+   ctx=null
+ })
+ return opening
+ }
+ activate.onclick=loadModel
  // Apply the same camera projection to the model, its controls and hit testing.
  let focusSide=1,pan=0,panGoal=0,focus=-1,shine=0,started=0,lastFrame=0
  const smooth=(from,to,k)=>from+(to-from)*k
@@ -288,4 +307,5 @@ async function journey(){
  const start=()=>go(Math.max(0,regions.findIndex(d=>'#'+d.id===location.hash)))
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);addEventListener('hashchange',start)
  start();update()
+ if(matchMedia('(min-width:801px)').matches)loadModel()
 }
