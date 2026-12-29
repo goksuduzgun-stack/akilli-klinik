@@ -36,6 +36,8 @@ Test geçici bir veritabanında çalışır.
 
 ## Tasarım ve kaynaklar
 
+Tasarım referansı ve gerçek farklar [TASARIM.md](TASARIM.md) dosyasında belgelenmiştir. Grafik Animasyon 1 dersi alınmadığı için UI Fry’ın [Dental Medical Website Kit](https://www.figma.com/design/YYEnVzMzvqBqlMKor53CCv/Dental-Medical-Website-Kit--Community-?node-id=201-4784) dosyası referans alınmıştır.
+
 Ana video ve portre mevcut projeden alındı. Doktorlar kurgusaldır. Ekip portreleri ve 360° resepsiyon görseli OpenAI ImageGen ile üretildi. Profil karşılaştırması için aynı kadını iki farklı burun konturuyla gösteren temsili görseller OpenAI ImageGen ile üretildi. Tıbbi sonuç simülasyonu yapılmaz.
 
 3D kadın modeli [Mint Young Woman Head](https://mint.gg/free-3d-models/young-woman-head) kaynağından CC0 kapsamında alınmıştır. GLB geometrisi bust.json dosyasına, renk ve normal dokuları albedo.jpg ile normal.jpg dosyalarına aktarıldı. Ana videodan alınan portre referansıyla ImageGen kullanılarak hazırlanan ön ve yan yüz dokuları (portrait-detail.jpg, portrait-side.jpg) 3D modele yansıtılır. Bu çalışma gerçek bir yüz taraması değildir. WebGL desteklenmezse temsili profil ve yatay panorama kullanılır.

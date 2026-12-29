@@ -191,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             if limit:
                 AUTH_LIMIT.release()
-    def send_bytes(self, body, content_type, status=200):
+    def send_bytes(self, body, content_type, status=200, head_only=False):
         self.send_response(status)
         self.send_header('Content-Type',content_type)
         self.send_header('Content-Length',str(len(body)))
@@ -199,20 +199,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Cache-Control','no-cache')
         self.end_headers()
-        self.wfile.write(body)
+        if not head_only:
+            self.wfile.write(body)
+    def do_HEAD(self):
+        self._serve(head_only=True)
     def do_GET(self):
+        self._serve(head_only=False)
+    def _serve(self, head_only=False):
         path=urlsplit(self.path).path[1:] or 'index.html'
         if path == 'healthz':
-            return self.send_bytes(b'ok','text/plain')
+            return self.send_bytes(b'ok','text/plain',head_only=head_only)
         if path in ('robots.txt','sitemap.xml','llms.txt'):
             content_type,body=site_meta.crawler_file(path,ORIGIN)
-            return self.send_bytes(body.encode(),content_type+'; charset=utf-8')
+            return self.send_bytes(body.encode(),content_type+'; charset=utf-8',head_only=head_only)
         exists=(re.fullmatch(r'(assets/)?[a-zA-Z0-9_-]+\.(html|css|js|jpg|png|webp|avif|json|mp4|txt|woff2|wasm|task|mjs)',path)
                 and path not in ('yonetici.txt','doktorlar.txt') and (ROOT/path).is_file())
         if not exists or path.endswith('.html'):
             page=path if exists else '404.html'
             body=site_meta.page_html((ROOT/page).read_text(),ORIGIN,page)
-            return self.send_bytes(body,'text/html; charset=utf-8',200 if exists and page!='404.html' else 404)
+            return self.send_bytes(body,'text/html; charset=utf-8',200 if exists and page!='404.html' else 404,head_only=head_only)
         file=ROOT/path
         size=file.stat().st_size
         match=re.fullmatch(r'bytes=(\d+)-(\d*)',self.headers.get('Range',''))
@@ -227,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('X-Frame-Options','DENY')
         self.end_headers()
+        if head_only:
+            return
         with file.open('rb') as f:
             f.seek(start)
             left=end-start+1

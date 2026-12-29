@@ -30,7 +30,7 @@ function mountID(root,v,sample=false,qr=''){
  root.innerHTML=`<div class="novaID"><div class="row"><strong>✳ Nova ID</strong><small>${sample?t('ÖRNEK','SAMPLE'):esc(identity)}</small></div>
  <div class="idBody"><div><h3>${esc(owner)}</h3><small>${sample?identity:status}</small>
  <div>${v?nameOf(v.doctor)+'<br>'+when(v):t('Görüşme planlayın','Plan your visit')}</div></div>
- ${qr?`<img src="${qr}" alt="QR">`:'<i>✳</i>'}</div>
+ ${qr?`<img src="${qr}" alt="${t('Randevu QR kodu','Appointment QR code')}">`:'<i>✳</i>'}</div>
  <div class="row idBase"><span>${v?t('Oda ','Room ')+roomOf(v):'Nova Klinik'}</span><span>${sample?status:last?'Nova Care · '+last.checked+'/'+last.tasks:t('Bakım planı yok','No care plan')}</span></div></div>`
  const card=root.firstElementChild
  card.onpointermove=e=>{
@@ -89,7 +89,7 @@ function careTools(v,tasks,days){
  }
  if(days.length<2)return
  const options=days.slice().reverse().map(day=>`<option value="${day}">${dateText(day)}</option>`).join('')
- $('#photos').insertAdjacentHTML('beforebegin',`<details id="compareDays"><summary>${t('İki günü karşılaştır','Compare dates')}</summary><div class="pairs">${[1,2].map(i=>`<div><select aria-label="${t('Gün','Day')} ${i}">${options}</select><img alt="${i}"></div>`).join('')}</div></details>`)
+ $('#photos').insertAdjacentHTML('beforebegin',`<details id="compareDays"><summary>${t('İki günü karşılaştır','Compare dates')}</summary><div class="pairs">${[1,2].map(i=>`<div><select aria-label="${t('Gün','Day')} ${i}">${options}</select><img alt="${t('Karşılaştırma fotoğrafı','Comparison photo')} ${i}"></div>`).join('')}</div></details>`)
  const sels=$$('#compareDays select')
  sels[1].value=days[0]
  for(const s of sels)s.onchange=async()=>{
