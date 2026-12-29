@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nova-klinik
+    runtime: python
+    plan: free
+    buildCommand: npm ci && sh build.sh
+    startCommand: python3 server.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: CLINIC_HOME
+        value: /tmp/nova-clinic-demo

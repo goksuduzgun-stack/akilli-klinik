@@ -1,4 +1,7 @@
-"""Single-machine teaching demo. Only serve on loopback."""
+"""Bilingual smart clinic teaching demo."""
+import smart
+import site_meta
+from threading import BoundedSemaphore
 import json, os, sqlite3, hashlib, secrets, time, re, mimetypes, shutil, sys
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,7 +14,11 @@ from contextlib import closing
 ROOT=Path(__file__).resolve().parent
 HOME=Path(os.environ.get('CLINIC_HOME', ROOT.parent.parent/'work'/'clinic-data'))
 PORT=int(os.environ.get('PORT',49218))
-ORIGIN=f'http://127.0.0.1:{PORT}'
+ORIGIN=(os.environ.get('CLINIC_ORIGIN') or os.environ.get('RENDER_EXTERNAL_URL')
+        or f'http://127.0.0.1:{PORT}').rstrip('/')
+PUBLIC=urlsplit(ORIGIN).scheme=='https'
+HOST=urlsplit(ORIGIN).netloc
+AUTH_LIMIT=BoundedSemaphore(2)
 TZ=ZoneInfo('Europe/Istanbul')
 doctors={doc['id']:doc for dep in json.loads((ROOT/'clinic.json').read_text()) for doc in dep['doctors']}
 def db():
@@ -37,6 +44,14 @@ def init():
         CREATE UNIQUE INDEX IF NOT EXISTS patient_busy ON visits(patient,slot) WHERE status='active';
         CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,patient TEXT,doctor TEXT,body TEXT,sender TEXT,stamp INTEGER);
         """)
+        c.executescript(smart.SCHEMA)
+        if not c.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
+            account='yonetici'
+            while c.execute('SELECT 1 FROM users WHERE name=?',(account,)).fetchone():
+                account='yonetici-'+secrets.token_hex(3)
+            pwd=secrets.token_urlsafe(15)
+            create(c,account,pwd,'admin')
+            (HOME/'yonetici.txt').write_text(account+' '+pwd+'\n')
         for doc in doctors:
             if not c.execute('SELECT 1 FROM users WHERE name=?',(doc,)).fetchone():
                 pwd=secrets.token_urlsafe(15)
@@ -60,11 +75,20 @@ def api(c,a,p,token):
     u=c.execute('SELECT name,role FROM sessions JOIN users USING(name) WHERE token=? AND expires>?',(token,now)).fetchone()
     name,role=u if u else ('','')
     patient=p.get('patient','') if role else name
-    doctor=role or p.get('doctor','')
-    if a=='me':return dict(name=name,role=role)
+    doctor=p.get('doctor','') if a=='slots' else role or p.get('doctor','')
+    if a=='me':
+        identity=''
+        if name and not role:
+            row=c.execute('SELECT rowid FROM users WHERE name=?',(name,)).fetchone()
+            identity=f'NV-{row[0]:06d}'
+        return dict(name=name,role=role,identity=identity)
     if a=='slots':
         require(doctor in doctors)
-        taken={r[0] for r in c.execute("SELECT slot FROM visits WHERE status='active' AND (doctor=? OR patient=?)",(doctor,patient))}
+        if role and patient:
+            require(role==doctor and c.execute(
+                'SELECT 1 FROM visits WHERE doctor=? AND patient=?',(doctor,patient)
+            ).fetchone())
+        taken={r[0] for r in c.execute("SELECT slot FROM visits WHERE status IN ('active','done') AND (doctor=? OR patient=?)",(doctor,patient))}
         return [s for s in slots(doctor) if s not in taken]
     if a in ('login','register'):
         n=p.get('name','').lower().strip()
@@ -84,11 +108,26 @@ def api(c,a,p,token):
         c.execute('DELETE FROM sessions WHERE token=?',(token,))
         return {'cookie':''}
     require(name,'auth')
+    if a in ('milestone','pass','scan','enter','call','care','plan','toggle','remove','photo','deletePhoto','readPhoto'):
+        return smart.service(c,a,p,name,role,now)
+    if role=='admin':
+        require(a=='panel')
+        visits=[dict(r) for r in c.execute('SELECT id,doctor,slot,status,kind FROM visits ORDER BY slot')]
+        smart.enrich(c,visits,role,doctors)
+        pending=[dict(r) for r in c.execute("""
+            SELECT doctor, count(distinct patient) AS total FROM visits v
+            WHERE v.status='done' AND v.kind='book' AND NOT EXISTS (
+                SELECT 1 FROM visits f WHERE f.patient=v.patient AND f.doctor=v.doctor
+                AND f.kind='follow' AND f.status!='cancelled' AND f.slot>v.slot)
+            GROUP BY doctor""")]
+        return dict(visits=visits,messages=[],pending=pending)
     if a=='panel':
         clause,param=('doctor=?',role) if role else ('patient=?',name)
         def rows(table,order):
             return [dict(r) for r in c.execute(f'SELECT * FROM {table} WHERE {clause} ORDER BY {order}',(param,))]
-        return dict(visits=rows('visits','slot'),messages=rows('messages','id'))
+        visits=rows('visits','slot')
+        smart.enrich(c,visits,role,doctors)
+        return dict(visits=visits,messages=rows('messages','id'))
     if a=='message':
         body=p.get('body','').strip()
         require(doctor in doctors and 0<len(body)<=500 and c.execute("SELECT 1 FROM users WHERE name=? AND role=''",(patient,)).fetchone())
@@ -106,7 +145,10 @@ def api(c,a,p,token):
                 c.execute('UPDATE visits SET status=? WHERE id=?',('done' if a=='done' else 'cancelled',v['id']))
                 return {}
     require(a in ('move','book','follow') and doctor in doctors and p.get('slot') in slots(doctor),'busy')
+    require(not c.execute("SELECT 1 FROM visits WHERE status='done' AND slot=? AND (doctor=? OR patient=?)",
+                          (p['slot'],doctor,patient)).fetchone(),'busy')
     if a=='move':
+        c.execute('DELETE FROM tickets WHERE visit=?',(v['id'],))
         c.execute('UPDATE visits SET slot=? WHERE id=?',(p['slot'],v['id']))
     else:
         require(not role or a=='follow')
@@ -116,19 +158,28 @@ def api(c,a,p,token):
 class Handler(BaseHTTPRequestHandler):
     def reply(self,data,status=200):
         self.send_response(status)
+        self.send_header('X-Content-Type-Options','nosniff')
         if isinstance(data,dict) and 'cookie' in data:
             key=data.pop('cookie')
-            self.send_header('Set-Cookie',f'clinic={key}; Path=/; HttpOnly; SameSite=Strict; Max-Age={43200 if key else 0}')
+            secure='; Secure' if PUBLIC else ''
+            self.send_header('Set-Cookie',f'clinic={key}; Path=/; HttpOnly; SameSite=Strict; Max-Age={43200 if key else 0}{secure}')
         self.send_header('Cache-Control','no-store')
         self.send_header('Content-Type','application/json')
         self.end_headers()
         self.wfile.write(json.dumps(data).encode())
     def do_POST(self):
-        if self.headers.get('Origin')!=ORIGIN or self.headers.get('Host')!=ORIGIN[7:] or self.headers.get_content_type()!='application/json':
+        if not re.fullmatch(r'/api/[A-Za-z]+',self.path) or self.headers.get('Origin')!=ORIGIN or self.headers.get('Host')!=HOST or self.headers.get_content_type()!='application/json':
             return self.reply({'error':'invalid'},403)
+        action=self.path.rsplit('/',1)[-1]
+        if PUBLIC and action in ('message','photo'):
+            return self.reply({'error':'demoContent'},403)
+        limit=PUBLIC and action in ('register','login')
+        if limit and not AUTH_LIMIT.acquire(blocking=False):
+            return self.reply({'error':'busy'},429)
         try:
+            self.connection.settimeout(15)
             length=int(self.headers['Content-Length'])
-            require(0<length<=4096)
+            require(0<length<=(550000 if self.path=='/api/photo' else 4096))
             p=json.loads(self.rfile.read(length))
             require(isinstance(p,dict))
             cookie=SimpleCookie(self.headers.get('Cookie','')).get('clinic')
@@ -139,10 +190,31 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.IntegrityError:self.reply({'error':'busy'},409)
         except (ValueError,TypeError,AttributeError,KeyError,sqlite3.ProgrammingError) as e:
             self.reply({'error':str(e) if str(e) in ('auth','format','exists','login','busy','stale') else 'invalid'},400)
+        finally:
+            if limit:
+                AUTH_LIMIT.release()
+    def send_bytes(self, body, content_type, status=200):
+        self.send_response(status)
+        self.send_header('Content-Type',content_type)
+        self.send_header('Content-Length',str(len(body)))
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('X-Frame-Options','DENY')
+        self.send_header('Cache-Control','no-cache')
+        self.end_headers()
+        self.wfile.write(body)
     def do_GET(self):
         path=urlsplit(self.path).path[1:] or 'index.html'
-        if not re.fullmatch(r'(assets/)?[a-zA-Z0-9_-]+\.(html|css|js|jpg|png|json|mp4|txt|woff2)',path) or not (ROOT/path).is_file():
-            return self.send_error(404)
+        if path == 'healthz':
+            return self.send_bytes(b'ok','text/plain')
+        if path in ('robots.txt','sitemap.xml','llms.txt'):
+            content_type,body=site_meta.crawler_file(path,ORIGIN)
+            return self.send_bytes(body.encode(),content_type+'; charset=utf-8')
+        exists=(re.fullmatch(r'(assets/)?[a-zA-Z0-9_-]+\.(html|css|js|jpg|png|webp|avif|json|mp4|txt|woff2|wasm|task|mjs)',path)
+                and path not in ('yonetici.txt','doktorlar.txt') and (ROOT/path).is_file())
+        if not exists or path.endswith('.html'):
+            page=path if exists else '404.html'
+            body=site_meta.page_html((ROOT/page).read_text(),ORIGIN,page)
+            return self.send_bytes(body,'text/html; charset=utf-8',200 if exists and page!='404.html' else 404)
         file=ROOT/path
         size=file.stat().st_size
         match=re.fullmatch(r'bytes=(\d+)-(\d*)',self.headers.get('Range',''))
@@ -153,7 +225,8 @@ class Handler(BaseHTTPRequestHandler):
         if match:self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
         self.send_header('Content-Length',str(end-start+1))
         self.send_header('Content-Type',mimetypes.guess_type(path)[0] or 'application/octet-stream')
-        self.send_header('Cache-Control','no-cache')
+        self.send_header('Cache-Control','public, max-age=86400' if PUBLIC and path.startswith('assets/') else 'no-cache')
+        self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('X-Frame-Options','DENY')
         self.end_headers()
         with file.open('rb') as f:
@@ -170,5 +243,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     init()
-    print(ORIGIN,HOME/'doktorlar.txt',flush=True)
-    ThreadingHTTPServer(('127.0.0.1',PORT),Handler).serve_forever()
+    print(ORIGIN,flush=True)
+    ThreadingHTTPServer(('0.0.0.0' if PUBLIC else '127.0.0.1',PORT),Handler).serve_forever()
